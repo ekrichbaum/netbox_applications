@@ -23,7 +23,7 @@ class InstalledApplicationTypes(NetBoxModel):
         blank=True,
     )
 
-   comments = django_models.TextField(
+    comments = django_models.TextField(
         blank=True,
     )
 
