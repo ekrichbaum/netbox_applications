@@ -23,6 +23,10 @@ class InstalledApplicationTypes(NetBoxModel):
         blank\=True,
     )
 
+   comments = django_models.TextField(
+        blank=True,
+    )
+
     slug = django_models.SlugField(
         verbose_name='Slug',
         max_length=100,
