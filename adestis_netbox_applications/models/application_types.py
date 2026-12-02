@@ -18,6 +18,11 @@ class InstalledApplicationTypes(NetBoxModel):
         max_length=150
     )
     
+    description = django_models.CharField(
+        max_length=200,
+        blank\=True,
+    )
+
     slug = django_models.SlugField(
         verbose_name='Slug',
         max_length=100,
