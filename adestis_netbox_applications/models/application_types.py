@@ -20,7 +20,7 @@ class InstalledApplicationTypes(NetBoxModel):
     
     description = django_models.CharField(
         max_length=200,
-        blank\=True,
+        blank=True,
     )
 
    comments = django_models.TextField(
