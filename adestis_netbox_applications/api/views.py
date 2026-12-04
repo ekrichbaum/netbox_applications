@@ -9,7 +9,9 @@ from netbox.api.viewsets import NetBoxModelViewSet
 from .serializers import InstalledApplicationSerializer, SoftwareSerializer, InstalledApplicationTypesSerializer, SoftwareVersionSerializer
 
 class InstalledApplicationViewSet(NetBoxModelViewSet):
-    queryset = InstalledApplication.objects.order_by('name') 
+    queryset = InstalledApplication.objects.prefetch_related(
+        'tags', 'virtual_machine', 'device', 'cluster',
+    ).order_by('name')
     serializer_class = InstalledApplicationSerializer
     filterset_class = InstalledApplicationFilterSet
     
