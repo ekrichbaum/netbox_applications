@@ -61,9 +61,32 @@ class PermissionOnlyBulkAction(ObjectAction):
             return ''
 
 
-class BulkRemoveSoftwareVersions(PermissionOnlyBulkAction):
-    name = 'bulk_remove_software_versions'
-    permissions_required = {'remove'}
+class VirtualMachineApplicationAdd(PermissionOnlyBulkAction):
+    name = 'add'
+    permissions_required = {'add'}
+    multi = False
+
+
+class VirtualMachineApplicationAssign(PermissionOnlyBulkAction):
+    name = 'assign'
+    permissions_required = {'view', 'change'}
+    multi = False
+
+
+class VirtualMachineApplicationExport(PermissionOnlyBulkAction):
+    name = 'export'
+    permissions_required = {'view'}
+    multi = False
+
+
+class BulkRemoveInstalledApplication(PermissionOnlyBulkAction):
+    name = 'bulk_remove_installedapplication'
+    permissions_required = {'change'}
+
+
+class BulkRemoveApplication(PermissionOnlyBulkAction):
+    name = 'bulk_remove_application'
+    permissions_required = {'change'}
 
 
 class BulkRemoveCertificate(PermissionOnlyBulkAction):
@@ -73,11 +96,6 @@ class BulkRemoveCertificate(PermissionOnlyBulkAction):
 
 class BulkRemoveDevice(PermissionOnlyBulkAction):
     name = 'bulk_remove_device'
-    permissions_required = {'change'}
-
-
-class BulkRemoveInstalledApplication(PermissionOnlyBulkAction):
-    name = 'bulk_remove_installedapplication'
     permissions_required = {'change'}
 
 
@@ -101,6 +119,6 @@ class BulkRemoveContact(PermissionOnlyBulkAction):
     permissions_required = {'change'}
 
 
-class BulkRemoveSoftware(PermissionOnlyBulkAction):
-    name = 'bulk_remove_software'
+class BulkRemoveTenant(PermissionOnlyBulkAction):
+    name = 'bulk_remove_tenant'
     permissions_required = {'change'}
