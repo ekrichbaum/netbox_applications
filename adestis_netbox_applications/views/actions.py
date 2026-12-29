@@ -91,6 +91,11 @@ class BulkRemoveVirtualMachine(PermissionOnlyBulkAction):
     permissions_required = {'change'}
 
 
+class BulkRemoveSoftware(PermissionOnlyBulkAction):
+    name = 'bulk_remove_software'
+    permissions_required = {'change'}
+
+
 class BulkRemoveContact(PermissionOnlyBulkAction):
     name = 'bulk_remove_contact'
     permissions_required = {'change'}
