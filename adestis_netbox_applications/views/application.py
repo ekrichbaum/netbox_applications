@@ -1,20 +1,4 @@
 from netbox.views import generic
-from adestis_netbox_applications.views.actions import (
-    AddObject,
-    BulkDelete,
-    BulkEdit,
-    BulkExport,
-    BulkImport,
-    BulkRemoveCertificate,
-    BulkRemoveCluster,
-    BulkRemoveClusterGroup,
-    BulkRemoveContact,
-    BulkRemoveDevice,
-    BulkRemoveInstalledApplication,
-    BulkRemoveSoftwareVersions,
-    BulkRemoveVirtualMachine,
-    actions,
-)
 from adestis_netbox_certificate_management.models import Certificate
 from adestis_netbox_certificate_management.tables import CertificateTable
 from adestis_netbox_applications.forms.application import *
@@ -33,6 +17,7 @@ from dcim.models import *
 from dcim.forms import *
 from dcim.tables import *
 from dcim.filtersets import *
+from netbox.constants import DEFAULT_ACTION_PERMISSIONS
 from virtualization.models import *
 from virtualization.forms import *
 from virtualization.tables import *
@@ -46,8 +31,10 @@ from django.contrib import messages
 from core.models import ObjectType as ContentType
 from django.contrib.contenttypes.models import ContentType
 from utilities.query import count_related
+from utilities.exceptions import PermissionsViolation
 from django.db import models as django_models
 from django.db.models import Count
+from core.signals import clear_events
 
 __all__ = (
     'InstalledApplicationView',
@@ -110,7 +97,6 @@ class InstalledApplicationListView(generic.ObjectListView):
     filterset = InstalledApplicationFilterSet
     filterset_form = InstalledApplicationFilterForm
     template_name = 'adestis_netbox_applications/installedapplication_list.html'
-    actions = actions(AddObject, BulkExport, BulkImport, BulkEdit, BulkDelete)
     
     def get_queryset(self, request):
         import re
@@ -238,7 +224,11 @@ class SoftwareVersionAffectedInstalledApplicationView(generic.ObjectChildrenView
     child_model = SoftwareVersion
     table = SoftwareVersionTable
     template_name = 'adestis_netbox_applications/software_version_tab.html'
-    actions = actions(AddObject, BulkExport, BulkRemoveSoftwareVersions)
+    actions = {
+        'add': {'add'},
+        'export': {'view'},
+        'bulk_remove_software_versions': {'remove'},
+    }
 
     def get_children(self, request, parent):
         return SoftwareVersion.objects.restrict(request.user, 'view').filter(
@@ -332,7 +322,11 @@ class InstalledApplicationAffectedCertificateView(generic.ObjectChildrenView):
     child_model= Certificate
     table = CertificateTable
     template_name = "adestis_netbox_applications/application.html"
-    actions = actions(AddObject, BulkExport, BulkRemoveCertificate)
+    actions = {
+        'add': {'add'},
+        'export': {'view'},
+        'bulk_remove_certificate': {'change'},
+    }
 
     tab = ViewTab(
         label=_('Certificate'),
@@ -432,7 +426,11 @@ class DeviceAffectedInstalledApplicationView(generic.ObjectChildrenView):
     child_model= Device
     table = DeviceTableApplication
     template_name = "adestis_netbox_applications/device.html"
-    actions = actions(AddObject, BulkExport, BulkRemoveDevice)
+    actions = {
+        'add': {'add'},
+        'export': {'view'},
+        'bulk_remove_device': {'change'},
+    }
 
     tab = ViewTab(
         label=_('Devices'),
@@ -449,7 +447,11 @@ class DeviceAffectedInstalledApplicationView(generic.ObjectChildrenView):
     child_model= InstalledApplication
     table = InstalledApplicationTableTab
     template_name = "adestis_netbox_applications/application_device.html"
-    actions = actions(AddObject, BulkExport, BulkRemoveInstalledApplication)
+    actions = {
+        'add': {'add'},
+        'export': {'view'},
+        'bulk_remove_installedapplication': {'change'},
+    }
 
     tab = ViewTab(
         label=_('Applications'),
@@ -550,7 +552,11 @@ class ClusterAffectedInstalledApplicationView(generic.ObjectChildrenView):
     child_model= Cluster
     table = ClusterTableApplication
     template_name = "adestis_netbox_applications/cluster.html"
-    actions = actions(AddObject, BulkExport, BulkRemoveCluster)
+    actions = {
+        'add': {'add'},
+        'export': {'view'},
+        'bulk_remove_cluster': {'change'},
+    }
 
     tab = ViewTab(
         label=_('Clusters'),
@@ -567,7 +573,11 @@ class ClusterAffectedInstalledApplicationView(generic.ObjectChildrenView):
     child_model= InstalledApplication
     table = InstalledApplicationTableTab
     template_name = "adestis_netbox_applications/application_cluster.html"
-    actions = actions(AddObject, BulkExport, BulkRemoveInstalledApplication)
+    actions = {
+        'add': {'add'},
+        'export': {'view'},
+        'bulk_remove_installedapplication': {'change'},
+    }
 
     tab = ViewTab(
         label=_('Applications'),
@@ -671,7 +681,11 @@ class ClusterGroupAffectedInstalledApplicationView(generic.ObjectChildrenView):
     child_model= ClusterGroup
     table = ClusterGroupTableApplication
     template_name = "adestis_netbox_applications/cluster_group.html"
-    actions = actions(AddObject, BulkExport, BulkRemoveClusterGroup)
+    actions = {
+        'add': {'add'},
+        'export': {'view'},
+        'bulk_remove_cluster_group': {'change'},
+    }
 
     tab = ViewTab(
         label=_('Cluster Groups'),
@@ -688,7 +702,11 @@ class ClusterGroupAffectedInstalledApplicationView(generic.ObjectChildrenView):
     child_model= InstalledApplication
     table = InstalledApplicationTableTab
     template_name = "adestis_netbox_applications/application_clustergroup.html"
-    actions = actions(AddObject, BulkExport, BulkRemoveInstalledApplication)
+    actions = {
+        'add': {'add'},
+        'export': {'view'},
+        'bulk_remove_installedapplication': {'change'},
+    }
 
     tab = ViewTab(
         label=_('Applications'),
@@ -788,7 +806,11 @@ class VirtualMachineAffectedInstalledApplicationView(generic.ObjectChildrenView)
     child_model= VirtualMachine
     table = VirtualMachineTableApplication
     template_name = "adestis_netbox_applications/virtual_machine.html"
-    actions = actions(AddObject, BulkExport, BulkRemoveVirtualMachine)
+    actions = {
+        'add': {'add'},
+        'export': {'view'},
+        'bulk_remove_virtual_machine': {'change'},
+    }
 
     tab = ViewTab(
         label=_('Virtual Machines'),
@@ -805,7 +827,12 @@ class VirtualMachineAffectedInstalledApplicationView(generic.ObjectChildrenView)
     child_model= InstalledApplication
     table = InstalledApplicationTableTab
     template_name = "adestis_netbox_applications/application_virtualmachine.html"
-    actions = actions(AddObject, BulkExport, BulkRemoveInstalledApplication)
+    actions = {
+        'add': {'add'},
+        'assign': {'view', 'change'},
+        'export': {'view'},
+        'bulk_remove_installedapplication': {'change'},
+    }
 
     tab = ViewTab(
         label=_('Applications'),
@@ -815,7 +842,49 @@ class VirtualMachineAffectedInstalledApplicationView(generic.ObjectChildrenView)
 
     def get_children(self, request, parent):
         return InstalledApplication.objects.restrict(request.user, 'view').filter(virtual_machine=parent)
-    
+
+
+@register_model_view(VirtualMachine, 'assign_applications', path='applications/assign')
+class VirtualMachineAssignApplicationsView(generic.ObjectView):
+    queryset = VirtualMachine.objects.all()
+    additional_permissions = [
+        'adestis_netbox_applications.view_installedapplication',
+        'adestis_netbox_applications.change_installedapplication',
+    ]
+    template_name = 'adestis_netbox_applications/assign_applications_to_virtual_machine.html'
+
+    def get(self, request, pk):
+        virtual_machine = self.get_object(pk=pk)
+        return self.render_form(request, virtual_machine, VirtualMachineAssignApplicationsForm(user=request.user))
+
+    def post(self, request, pk):
+        virtual_machine = self.get_object(pk=pk)
+        form = VirtualMachineAssignApplicationsForm(request.POST, user=request.user)
+        if form.is_valid():
+            applications = list(form.cleaned_data['applications'])
+            try:
+                with transaction.atomic():
+                    for application in applications:
+                        application.virtual_machine.add(virtual_machine)
+                    permitted = InstalledApplication.objects.restrict(request.user, 'change')
+                    if permitted.filter(pk__in=[app.pk for app in applications]).count() != len(applications):
+                        raise PermissionsViolation()
+            except PermissionsViolation as exc:
+                clear_events.send(sender=self)
+                form.add_error(None, exc.message)
+            else:
+                messages.success(request, _('Applications assigned successfully.'))
+                return redirect('virtualization:virtualmachine_applications', pk=pk)
+        return self.render_form(request, virtual_machine, form)
+
+    def render_form(self, request, virtual_machine, form):
+        return render(request, self.template_name, {
+            'virtual_machine': virtual_machine,
+            'form': form,
+            'return_url': reverse('virtualization:virtualmachine_applications', kwargs={'pk': virtual_machine.pk}),
+        })
+
+
 @register_model_view(InstalledApplication, 'assign_virtual_machine')
 class InstalledApplicationAssignVirtualMachine(generic.ObjectEditView):
     queryset = InstalledApplication.objects.prefetch_related(
@@ -905,7 +974,13 @@ class InstalledApplicationAffectedContactView(generic.ObjectChildrenView):
     child_model= Contact
     table = ContactTableInstalledApplication
     template_name = "adestis_netbox_applications/contact.html"
-    actions = actions(AddObject, BulkExport, BulkImport, BulkEdit, BulkRemoveContact)
+    actions = {
+        'add': {'add'},
+        'export': {'view'},
+        'bulk_import': {'add'},
+        'bulk_edit': {'change'},
+        'bulk_remove_contact': {'change'},
+    }
 
     tab = ViewTab(
         label=_('Contacts'),
@@ -922,7 +997,13 @@ class ContactAffectedInstalledApplicationView(generic.ObjectChildrenView):
     child_model= InstalledApplication
     table = InstalledApplicationTable
     template_name = "adestis_netbox_applications/installedapplication_contact.html"
-    actions = actions(AddObject, BulkExport, BulkImport, BulkEdit, BulkRemoveInstalledApplication)
+    actions = {
+        'add': {'add'},
+        'export': {'view'},
+        'bulk_import': {'add'},
+        'bulk_edit': {'change'},
+        'bulk_remove_installedapplication': {'change'},
+    }
 
     tab = ViewTab(
         label=_('Applications'),
@@ -1025,7 +1106,12 @@ class InstalledApplicationAffectedSuccessorApplicationView(generic.ObjectChildre
     queryset = InstalledApplication.objects.all()
     child_model = InstalledApplication
     table = InstalledApplicationTable
-    actions = actions(AddObject, BulkExport, BulkImport, BulkEdit)
+    actions = {
+        'add': {'add'},
+        'export': {'view'},
+        'bulk_import': {'add'},
+        'bulk_edit': {'change'},
+    }
 
     tab = ViewTab(
         label=_('Successor Application'),
