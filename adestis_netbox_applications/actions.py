@@ -39,6 +39,11 @@ class BulkRemoveInstalledApplication(PermissionOnlyAction):
     multi = True
 
 
+class BulkRemoveSoftware(PermissionOnlyBulkAction):
+    name = 'bulk_remove_software'
+    permissions_required = {'change'}
+
+
 _actions = (
     VirtualMachineApplicationAdd,
     VirtualMachineApplicationAssign,
