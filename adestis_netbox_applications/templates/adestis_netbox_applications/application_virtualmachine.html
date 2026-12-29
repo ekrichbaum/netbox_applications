@@ -5,7 +5,7 @@
   <a href="{% url 'plugins:adestis_netbox_applications:installedapplication_add' %}?virtual_machine={{ object.pk }}" class="btn btn-primary">
     <span class="mdi mdi-plus-thick" aria-hidden="true"></span> Add Applications
   </a>
-  {% if 'assign' in actions %}
+  {% if perms.adestis_netbox_applications.view_installedapplication and perms.adestis_netbox_applications.change_installedapplication %}
     <a href="{% url 'virtualization:virtualmachine_assign_applications' pk=object.pk %}" class="btn btn-primary">
       <span class="mdi mdi-link-variant" aria-hidden="true"></span> {% trans "Assign Applications" %}
     </a>
