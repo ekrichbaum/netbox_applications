@@ -32,6 +32,7 @@ __all__ = (
     'InstalledApplicationAssignClusterForm',
     'InstalledApplicationAssignClusterGroupForm',
     'InstalledApplicationAssignVirtualMachineForm',
+    'VirtualMachineAssignApplicationsForm',
     'InstalledApplicationAssignCertificateForm',
     'InstalledApplicationAssignContactForm',
     'InstalledApplicationRemoveDevice',
@@ -677,6 +678,19 @@ class InstalledApplicationAssignVirtualMachineForm(forms.Form):
         super().__init__(*args, **kwargs)
 
         self.fields['virtual_machine'].choices = []
+
+
+class VirtualMachineAssignApplicationsForm(forms.Form):
+    applications = DynamicModelMultipleChoiceField(
+        label=_('Applications'),
+        queryset=InstalledApplication.objects.all(),
+    )
+
+    def __init__(self, *args, user, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['applications'].queryset = (
+            InstalledApplication.objects.restrict(user, 'view').restrict(user, 'change')
+        )
         
 class InstalledApplicationAssignCertificateForm(forms.Form):
     certificate = DynamicModelMultipleChoiceField(
