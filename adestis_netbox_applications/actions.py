@@ -1,101 +1,54 @@
 try:
-    from netbox.object_actions import (
-        AddObject,
-        BulkDelete,
-        BulkEdit,
-        BulkExport,
-        BulkImport,
-        ObjectAction,
-    )
-except ImportError:
+    from netbox.object_actions import ObjectAction
+except ModuleNotFoundError as exc:
+    if exc.name != 'netbox.object_actions':
+        raise
+
     class ObjectAction:
-        name = ''
-        permissions_required = set()
         multi = False
 
-    class AddObject(ObjectAction):
-        name = 'add'
-        permissions_required = {'add'}
-
-    class BulkDelete(ObjectAction):
-        name = 'bulk_delete'
-        permissions_required = {'delete'}
-        multi = True
-
-    class BulkEdit(ObjectAction):
-        name = 'bulk_edit'
-        permissions_required = {'change'}
-        multi = True
-
-    class BulkExport(ObjectAction):
-        name = 'export'
-        permissions_required = {'view'}
-        multi = True
-
-    class BulkImport(ObjectAction):
-        name = 'bulk_import'
-        permissions_required = {'add'}
+    _legacy_actions = True
+else:
+    _legacy_actions = False
 
 
-try:
-    from netbox.object_actions import ObjectAction as NetBoxObjectAction
-except ImportError:
-    NetBoxObjectAction = None
+class PermissionOnlyAction(ObjectAction):
+    @classmethod
+    def render(cls, context, obj, **kwargs):
+        return ''
 
 
-def actions(*action_classes):
-    if NetBoxObjectAction is not None:
-        return action_classes
-    return {
-        action.name: action.permissions_required
-        for action in action_classes
-    }
+class VirtualMachineApplicationAdd(PermissionOnlyAction):
+    name = 'add'
+    permissions_required = {'add'}
 
 
-class PermissionOnlyBulkAction(ObjectAction):
+class VirtualMachineApplicationAssign(PermissionOnlyAction):
+    name = 'assign'
+    permissions_required = {'view', 'change'}
+
+
+class VirtualMachineApplicationExport(PermissionOnlyAction):
+    name = 'export'
+    permissions_required = {'view'}
+
+
+class BulkRemoveInstalledApplication(PermissionOnlyAction):
+    name = 'bulk_remove_installedapplication'
+    permissions_required = {'change'}
     multi = True
 
-    if NetBoxObjectAction is not None:
-        @classmethod
-        def render(cls, context, obj, **kwargs):
-            return ''
 
+_actions = (
+    VirtualMachineApplicationAdd,
+    VirtualMachineApplicationAssign,
+    VirtualMachineApplicationExport,
+    BulkRemoveInstalledApplication,
+)
 
-class BulkRemoveApplication(PermissionOnlyBulkAction):
-    name = 'bulk_remove_application'
-    permissions_required = {'change'}
-
-
-class BulkRemoveCertificate(PermissionOnlyBulkAction):
-    name = 'bulk_remove_certificate'
-    permissions_required = {'change'}
-
-
-class BulkRemoveDevice(PermissionOnlyBulkAction):
-    name = 'bulk_remove_device'
-    permissions_required = {'change'}
-
-
-class BulkRemoveCluster(PermissionOnlyBulkAction):
-    name = 'bulk_remove_cluster'
-    permissions_required = {'change'}
-
-
-class BulkRemoveClusterGroup(PermissionOnlyBulkAction):
-    name = 'bulk_remove_cluster_group'
-    permissions_required = {'change'}
-
-
-class BulkRemoveVirtualMachine(PermissionOnlyBulkAction):
-    name = 'bulk_remove_virtual_machine'
-    permissions_required = {'change'}
-
-
-class BulkRemoveContact(PermissionOnlyBulkAction):
-    name = 'bulk_remove_contact'
-    permissions_required = {'change'}
-
-
-class BulkRemoveTenant(PermissionOnlyBulkAction):
-    name = 'bulk_remove_tenant'
-    permissions_required = {'change'}
+if _legacy_actions:
+    VIRTUAL_MACHINE_APPLICATION_ACTIONS = {
+        action.name: action.permissions_required for action in _actions
+    }
+else:
+    VIRTUAL_MACHINE_APPLICATION_ACTIONS = _actions
