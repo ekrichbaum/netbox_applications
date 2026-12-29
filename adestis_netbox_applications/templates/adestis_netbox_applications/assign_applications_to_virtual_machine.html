@@ -1,0 +1,25 @@
+{% extends 'generic/object_edit.html' %}
+{% load i18n %}
+{% load form_helpers %}
+
+{% block title %}
+  {% blocktrans trimmed %}Assign Applications to {{ virtual_machine }}{% endblocktrans %}
+{% endblock %}
+
+{% block tabs %}{% endblock %}
+
+{% block content %}
+  <form method="post">
+    {% csrf_token %}
+    <div class="row">
+      <div class="col col-md-6 offset-md-3">
+        {% render_errors form %}
+        {% render_form form %}
+        <div class="text-end">
+          <a href="{{ return_url }}" class="btn btn-outline-secondary">{% trans "Cancel" %}</a>
+          <button type="submit" class="btn btn-primary">{% trans "Assign Applications" %}</button>
+        </div>
+      </div>
+    </div>
+  </form>
+{% endblock %}
