@@ -1,6 +1,13 @@
 from netbox.views import generic
 from adestis_netbox_certificate_management.models import Certificate
 from adestis_netbox_certificate_management.tables import CertificateTable
+from adestis_netbox_certificate_management.views.actions import (
+    BulkRemoveInstalledApplication,
+    VirtualMachineApplicationAdd,
+    VirtualMachineApplicationAssign,
+    VirtualMachineApplicationExport,
+    actions,
+)
 from adestis_netbox_applications.forms.application import *
 from adestis_netbox_applications.filtersets.application import *
 from adestis_netbox_applications.models.application import InstalledApplication, ClusterAssignment, DeviceAssignment, ClusterGroupAssignment, VirtualMachineAssignment
@@ -826,12 +833,12 @@ class VirtualMachineAffectedInstalledApplicationView(generic.ObjectChildrenView)
     child_model= InstalledApplication
     table = InstalledApplicationTableTab
     template_name = "adestis_netbox_applications/application_virtualmachine.html"
-    actions = {
-        'add': {'add'},
-        'assign': {'view', 'change'},
-        'export': {'view'},
-        'bulk_remove_installedapplication': {'change'},
-    }
+    actions = actions(
+        VirtualMachineApplicationAdd,
+        VirtualMachineApplicationAssign,
+        VirtualMachineApplicationExport,
+        BulkRemoveInstalledApplication,
+    )
 
     tab = ViewTab(
         label=_('Applications'),
