@@ -61,29 +61,6 @@ class PermissionOnlyBulkAction(ObjectAction):
             return ''
 
 
-class VirtualMachineApplicationAdd(PermissionOnlyBulkAction):
-    name = 'add'
-    permissions_required = {'add'}
-    multi = False
-
-
-class VirtualMachineApplicationAssign(PermissionOnlyBulkAction):
-    name = 'assign'
-    permissions_required = {'view', 'change'}
-    multi = False
-
-
-class VirtualMachineApplicationExport(PermissionOnlyBulkAction):
-    name = 'export'
-    permissions_required = {'view'}
-    multi = False
-
-
-class BulkRemoveInstalledApplication(PermissionOnlyBulkAction):
-    name = 'bulk_remove_installedapplication'
-    permissions_required = {'change'}
-
-
 class BulkRemoveApplication(PermissionOnlyBulkAction):
     name = 'bulk_remove_application'
     permissions_required = {'change'}
